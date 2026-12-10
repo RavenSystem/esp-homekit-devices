@@ -18,7 +18,7 @@ void wifi_config_connect(const uint8_t mode, const uint8_t phy);
 #else
 
 int IRAM wifi_config_get_ip();
-void wifi_config_init(void (*on_wifi_ready)(), char* custom_hostname, const int param, const int wifi_phy_mode);
+void wifi_config_init(void (*on_wifi_ready)(), char* custom_hostname, const int param, const int wifi_phy_mode, const uint8_t wifi_sleep_mode);
 void wifi_config_connect(const uint8_t mode, const uint8_t phy, const bool with_reset);
 void wifi_config_reset();
 void save_last_working_phy();

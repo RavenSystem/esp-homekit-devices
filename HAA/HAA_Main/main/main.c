@@ -10126,13 +10126,13 @@ void normal_mode_init() {
         main_config.ping_poll_period = (float) cJSON_rsf_GetObjectItemCaseSensitive(json_config, PING_POLL_PERIOD)->valuefloat;
     }
     
-#ifdef ESP_PLATFORM
     // Wifi Sleep Mode
     unsigned int wifi_sleep_mode = 1;
     if (cJSON_rsf_GetObjectItemCaseSensitive(json_config, WIFI_SLEEP_MODE_SET) != NULL) {
         wifi_sleep_mode = (uint8_t) cJSON_rsf_GetObjectItemCaseSensitive(json_config, WIFI_SLEEP_MODE_SET)->valuefloat;
     }
     
+#ifdef ESP_PLATFORM
     unsigned int wifi_bandwidth_40 = false;
     if (cJSON_rsf_GetObjectItemCaseSensitive(json_config, WIFI_BANDWIDTH_40_SET) != NULL) {
         wifi_bandwidth_40 = (bool) cJSON_rsf_GetObjectItemCaseSensitive(json_config, WIFI_BANDWIDTH_40_SET)->valuefloat;
@@ -13939,7 +13939,7 @@ void normal_mode_init() {
 #else
     int8_t phy_mode = 3;
     sysparam_set_int8(WIFI_LAST_WORKING_PHY_SYSPARAM, phy_mode);
-    wifi_config_init(run_homekit_server, custom_hostname, 0, main_config.wifi_phy_mode);
+    wifi_config_init(run_homekit_server, custom_hostname, 0, main_config.wifi_phy_mode, wifi_sleep_mode);
 #endif
     
     led_blink(2);
@@ -14078,7 +14078,7 @@ void init_task() {
 #ifdef ESP_PLATFORM
         wifi_config_init(NULL, NULL, param, 0, 0, false);
 #else
-        wifi_config_init(NULL, NULL, param, 0);
+        wifi_config_init(NULL, NULL, param, 0, 1);
 #endif
     }
     
@@ -14094,7 +14094,7 @@ void init_task() {
             char* custom_hostname = strdup(name.value.string_value);    // ESP-IDF make a copy of the hostname string. This will be freed then
             wifi_config_init(wifi_done, custom_hostname, 0, 0, 0, false);
 #else
-            wifi_config_init(wifi_done, main_config.name_value, 0, 0);
+            wifi_config_init(wifi_done, main_config.name_value, 0, 0, 1);
 #endif
             
 #ifdef ESP_PLATFORM
