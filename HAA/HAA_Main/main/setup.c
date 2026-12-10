@@ -166,9 +166,9 @@ typedef struct {
 
     uint8_t check_counter;
     uint8_t wifi_phy_mode;
+    uint8_t wifi_sleep_mode;
 
 #ifdef ESP_PLATFORM
-    uint8_t wifi_sleep_mode;
     bool bandwidth_40;  // 1 bit
 #endif
     
@@ -1548,6 +1548,12 @@ static void wifi_config_set_advanced_wifi_params(const uint8_t mode) {
 
 void wifi_config_connect(const uint8_t mode, const uint8_t phy) {
 #else
+static void wifi_config_set_advanced_wifi_params(const uint8_t mode) {
+    if (mode == 0 && context->wifi_sleep_mode == 0) {
+        sdk_wifi_set_sleep_type(WIFI_SLEEP_NONE);
+    }
+}
+
 void wifi_config_connect(const uint8_t mode, const uint8_t phy, const bool with_reset) {
 #endif
     char *wifi_ssid = NULL;
@@ -1638,9 +1644,7 @@ void wifi_config_connect(const uint8_t mode, const uint8_t phy, const bool with_
 
         wifi_config_set_phy_mode(phy);
 
-#ifdef ESP_PLATFORM
         wifi_config_set_advanced_wifi_params(mode);
-#endif
         
         sdk_wifi_station_connect();
         
@@ -1655,9 +1659,7 @@ void wifi_config_connect(const uint8_t mode, const uint8_t phy, const bool with_
         
         wifi_config_set_phy_mode(phy);
         
-#ifdef ESP_PLATFORM
         wifi_config_set_advanced_wifi_params(mode);
-#endif
         
         if (wifi_mode == 4) {
             xTaskCreate(wifi_scan_sc_task, "SMA", (TASK_SIZE_FACTOR * 384), NULL, (tskIDLE_PRIORITY + 2), NULL);
@@ -1728,16 +1730,17 @@ static void wifi_config_station_connect() {
 #ifdef ESP_PLATFORM
 void wifi_config_init(void (*on_wifi_ready)(), char* custom_hostname, const int param, const int wifi_phy_mode, const uint8_t wifi_sleep_mode, const bool bandwidth_40) {
 #else
-void wifi_config_init(void (*on_wifi_ready)(), char* custom_hostname, const int param, const int wifi_phy_mode) {
+void wifi_config_init(void (*on_wifi_ready)(), char* custom_hostname, const int param, const int wifi_phy_mode, const uint8_t wifi_sleep_mode) {
 #endif
     INFO("Wifi init");
     
     context = calloc(1, sizeof(wifi_config_context_t));
     
+    context->wifi_sleep_mode = wifi_sleep_mode;
+    
 #ifdef ESP_PLATFORM
     free_wifi_config_ip_info();
     
-    context->wifi_sleep_mode = wifi_sleep_mode;
     context->bandwidth_40 = bandwidth_40;
     
     if (on_wifi_ready && custom_hostname) {
