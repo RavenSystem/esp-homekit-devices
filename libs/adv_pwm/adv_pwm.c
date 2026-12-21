@@ -223,7 +223,7 @@ void adv_pwm_stop() {
         
         adv_pwm_channel_t* adv_pwm_channel = adv_pwm_config->adv_pwm_channels;
         while (adv_pwm_channel) {
-            gpio_write(adv_pwm_channel->gpio, adv_pwm_channel->inverted);
+            gpio_write(adv_pwm_channel->gpio, adv_pwm_channel->inverted ^ adv_pwm_channel->leading);     // Off
             adv_pwm_channel = adv_pwm_channel->next;
         }
         
